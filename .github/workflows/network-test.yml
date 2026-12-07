@@ -1,4 +1,3 @@
-
 name: IndiaDataPulse Network Test
 
 on:
@@ -7,23 +6,18 @@ on:
 jobs:
   test-connection:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Runner public IP
+        run: curl -s https://api.ipify.org; echo
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: DNS for data.gov.in
+        run: getent ahosts api.data.gov.in
 
-      - name: Install requests
-        run: pip install requests
+      - name: curl verbose
+        run: curl -v --connect-timeout 15 https://api.data.gov.in/ || true
 
-      - name: Test Google connection
-        run: |
-          python -c "import requests; r=requests.get('https://www.google.com', timeout=20); print('Google status:', r.status_code)"
+      - name: curl IPv4 only, browser User-Agent
+        run: curl -4 -v --connect-timeout 15 -A "Mozilla/5.0" https://api.data.gov.in/ || true
 
-      - name: Test data.gov.in connection
-        run: |
-          python -c "import requests; r=requests.get('https://api.data.gov.in', timeout=20); print('data.gov.in status:', r.status_code)"
+      - name: Compare with another Indian gov site
+        run: curl -sS -o /dev/null -w "%{http_code}\n" --connect-timeout 15 https://www.india.gov.in/ || true
