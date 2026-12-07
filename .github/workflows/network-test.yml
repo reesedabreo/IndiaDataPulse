@@ -1,0 +1,29 @@
+
+name: IndiaDataPulse Network Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-connection:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Test Google connection
+        run: |
+          python -c "import requests; r=requests.get('https://www.google.com', timeout=20); print('Google status:', r.status_code)"
+
+      - name: Test data.gov.in connection
+        run: |
+          python -c "import requests; r=requests.get('https://api.data.gov.in', timeout=20); print('data.gov.in status:', r.status_code)"
